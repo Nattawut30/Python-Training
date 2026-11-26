@@ -74,4 +74,53 @@ random.choices(population=[1, 1, 2, 2, 3, 3, 4, 4, 100, 1000],
 * Most important method.
 * Allows us to sample from a distribution when we only have access to another distribution.
 * Policy-based reinforcement learning. Consider the case when you want to update your policy.
-* the rewards from the old policy make up the proposal distribution.
+* The rewards from the old policy make up the proposal distribution.
+
+**Labeling**
+-
+* Supervised ML = need labeled data to learn from. Performance depends on the quality and quantity of the labeled data.
+* Core function of many ML teams in production.
+
+**Hand Labels**
+-
+* It can be expensive.
+* Pose a threat to data privacy. You can't just ship your patient's medical records or your company's confidential financial information to a third party service for labeling!
+* It can be slow. maek your model less adaptive to changing environments and requirements.
+* It has only two classes: NEGATIVE and POSITIVE.
+
+**Label multiplicity**
+-
+* These different data souces and annotators also have different levels of accuracy.
+* Disagreements among annotators are extreamly common.
+* To minimize the disagreement among annotators, its important to first have a clear problem definition.
+
+**Data lineage**
+-
+* Indiscriminately using data from multiple sources, generated with different annotators, without examming their qualify can cause your model to fail mysteriously.
+* It's good practice to keep track of the origin of each of your data samples as well as its labels, a technique known as data lineage.
+* The problem is that the unusually high number of wrong labels in the data that we'd accquired recently.
+
+**Natural Labels**
+-
+* The model's predictions can be automatically evaluated or partially evaluated by the system.
+* Stock price prediction. If your model predicts a stock's price in the next 2 minute then after 2 minute you can compare the predicted price with the actual price.
+* The canonical example of tasks with natural labels is recommender systems.
+* Even if your task doesn't ingerently have natural labels, it might be possible to set up your system in  way that allows you to collect some feedback on your model.
+* It's different from explicit labels where users explicitly demonstrate their feedback on a recommendation by giving it a low rating or downvoting it.
+
+**Feedback loop length**
+-
+* Short feedback loops are tasks where labels are generally available within minutes. Many recommender systems have short feedback loops.
+* There're different types of user feedback and different stages.
+* Choosing the right window length requires thorough consideration, as it involves the speed and accuracy trade-off.
+* Short window lenghth = capture labels faster.
+* Long feedback loops, natural labels might now arrive for weeks or even months. Fraud Detection is one of example.
+* If there's a problem with your fraud detection model and it takes your months to catch, by the time the problem is fixed, all the fraudulent transactions your faulty model let through might have caused a small business to go bankrupt.
+
+**Handling the Lack of Labels**
+-
+* Weak supervision, semi-supervision, transfer learning, and active learning.
+
+**Weak Supervision**
+-
+* 
