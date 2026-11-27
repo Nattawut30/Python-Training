@@ -123,4 +123,56 @@ random.choices(population=[1, 1, 2, 2, 3, 3, 4, 4, 100, 1000],
 
 **Weak Supervision**
 -
+* Snorkel = by Standford AI Lab
+* People rely on heuristics which can be developed with subject matter expertise.
+* Ex. A doctor use heuristics to consider which patient is emergent. if the nurse's note mentions a serious condition the patient's case should come first.
+
+```python
+def labeling_function(note):
+    if "pneumonia" in note:
+        return "EMERGENT"
+```
+* Keyword heuristic = such as the preceding example
+* Regular expressions = such as if the note matches or fails to match a certain regular expression
+* Database lookup = such as if the note contains the disease listed in the dangerous disease list.
+* The outputs of other models = such as if an existing system classifiers this as EMERGENT
+* One heuristic mught be much more accurate than another heuristic.
+* It's important to combine, denoise, and reweight to get a set of most likely to be correct labels.
+* LF = Leading Functions
+* Weak supervision can be especially useful when you data has strict privacy requirements.
+* IT's powerful and simple paradigm. but it's not perfect. Too noisy to be useful
+
+**Semi-Supervision**
+-
+* rquires an initial set of labels
+* leverges structural assumptions to generate new labels based on a small set of initial labels.
+* self-training = training a model on your existing set of labeled data and use this model to make predictions for unlabeled samples.
+* Assumes that data samples that share similar characteristics share the same labels. #AI = also means computer science 
+* I might need to use a clustering method or a k-nearest neighbors algorithm to discover sampels that belong to the same cluster.
+* Semi-supervision approaches have reached the performance of purely supervised learning. Use ful when the number of training labels is limited too.
+* a large amount of data for evaluation, the performance boost gained by selecting the best model based on this evaluation set might be less than the boost gained by adding the evaluation set to the limited training set.
+
+**Transfer learning**
+-
+* The family of methods where a model developed for a task is reused as the starting point for a model on a second tasks.
+* The base model -> The base task. The base task is usually a task that has cheap and abundant training data.
+* Language modeling is a great candidate because it doesn't require labeled data. 
+* Language models can be trained on any body of text.
+* Good for a down steam task: sentiment analysis, intent detection, and question answering.
+* Fine-tuning = making small changes to the base model such as, continuing to train the base model or a part of the base model on data from a given downstream task.
+* You might need to modify the inputs using a template to prompt the base model to generate the outputs you want.
+* Transfer learning is especially appealing for tasks that don't have a lot of labeled data.
+* Also lowers the entry barrier into ML. But large model are expensive to train.
+
+**Active Learning**
+-
+* Improving the efficiency of data labels.
+* Sometimes called query learning though this term is getting increasingly unpopular because it send back queries in the form of unlabeled samples to be labeled by annotators!
+* Uncertainty measurement = label the examples that your model is the least certain about hoping that it help your model learn the decision boundary better.
+* Another common heuristic is based on disagreement among multiple candidate models. "query-by-commitee"
+* There are other heuristics such as choosing samples that, if trained on them, will give the highest gradient update on loss reudcing.
+* Good for real-time data. allow your model to learn more effectively in real time and adapt faster to changing environments.
+
+**Class Imbalance**
+-
 * 
