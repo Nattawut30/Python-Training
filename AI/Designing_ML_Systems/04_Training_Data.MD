@@ -175,4 +175,71 @@ def labeling_function(note):
 
 **Class Imbalance**
 -
+* There is a substantial difference in the number of samples in each class of the training data in classification.
+* 99.99% of the x-ray mgiht be normal lungs, and only 0.01% might contain cancerous cells.
+* Can also happend with the regression task too. = predicting hospital bills.
+
+**Challenges of Class Imbalance**
+-
+* ML/DL usually work well if the data distribution is more balanced and will be a problem if it's imbalance.
+* The class imbalance often means there's insufficients signal for your model to learn to detect the minority classes.
+* the class imbalance makes it easier for your model to get stuck in a nonoptimal solution by exploiting a simple heuristic instad of learning anything useful about the underlying pttern of data.
+* The class imbalance leads to asymmetric costs of error.
+* Fraud detection, churn predictions, and object detections is the good example.
+* Beaware the lbeling error!
+
+**Handling Class Imbalance**
+-
+* Sensitivity of class imbalance increase with the complexity of the problems.
+* Class imbalance in classification are easier to detect it.
+* A good model should learn to model that imbalance.
+
+**Using the right evaluation metric**
+-
+* Wrong metric give you the wrong ideas of how you models are doing.
+* classs imbalance treat all class equally.
+* Metrics that help me understand the model's performance with respect to specific classes would be better choices.
+* CANCER+, NORMAL-, and make it A and B labeled data as 90%
+* F1, precision, and recall are metrics that measure your model's performance with respect to the positive class in binary clasification problems.
+* Precision = True Positive / (True Positive + False Positive)
+* Recall = True Positive / (True Positive + False Negative)
+* F1 = 2 X Precision X Recall / (Precision + Recall)
+* Both A and B model can have the same accuracy even though one model is clearly superior.
+* We can plot the true positive rate against the false positive rate for different threshold. AKA. ROC curve or receiver operating characteristics.
+
+**Data-level methods: Resampling**
+-
+* Modify the distribution of the training data to reduce the level of imbalance to make it easier for the model to learn.
+* Oversampling = adding more instances from the minority classes
+* Undersampling = removing instances of the majority classes.
+* Tomek Links = Find pairs of samples from opposite classes that are close in proximity and remove the sample of the majority class in each pair.
+* SMOTE = synthetic minority oversampling technique = synthesize novel samples of the minority class through sampling convex combinations of existing data points within the minority class.
+* When you resample your training data never evaluate your model on resampled data, since it will cause your model to overfit to the resampled distribution.
+* Oversampling runs the risk of overfitting on training data.
+* 2-Phase learning = You firt train your model on the resampled data. The resampled data can be achived by randomly understanding large classes untill each class has only N instances. You then fine-tune your model on the original data.
+* dynamic sampling = Oversample the low-performing classes and undersample the high-performing classes during the training process.
+
+**Algorithm-level Methods**
+-
+* Keep the training data distribution intact but alter the algorithm to make it more robust to class imbalance.
+* If there are 2 instances, x1 and x2... and the loss resulting from making the wrong prediction on x1 is higher than x2 the model will prioritize making the correct prediction on x1 over making the correct prediction on x2.
+* The loss function values the loss caused by instnaces eqaullly.
+
+**Cost-Sensitive Learning**
+-
+* The individual loss function is modified to take into account this varying cost.
+* You have to manually define the cost matrix.
+
+**Clas-balanced loss**
+-
+* It'll bias toward mojority classes and make wrong predictions on minority classes.
+* We can make the weight of each class inversely proportional to the number of samples in that class.
+
+**Focus loss**
+-
+* We adjust the loss so that if a sample has a lower probability of being right, it'll have a higher weight.
+* we don't include ensembling in this section because class imbalance isn't usually wh ensembles are used.
+
+**Data Augmentation**
+-
 * 
