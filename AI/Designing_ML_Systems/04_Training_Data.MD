@@ -242,4 +242,34 @@ def labeling_function(note):
 
 **Data Augmentation**
 -
-* 
+* A family of techniques that are used to increase the amount of training data.
+* They used for tasks that have limited training data. and can make our models more robust to noise and even adversarial attacks.
+* A Good standard for many computer vision tasks and is finding its way into natural language processsing NLP tasks.
+
+**Simple Label-Preserving Transformations**
+-
+* Randomly modify and image while preserving its label.
+* Rotated a image of a dog is still a dog. PyTorch, TenSerFlow, Keras have this
+* I'm so happy to see you -> I'm so glad to see you, I'm so happy to see y'all, I'm very happy to see you.
+* It's a quick way to double or triple your training data.
+
+**Perturbation**
+-
+* Neural Networks are sensitive to noise. A small amount of noise to an image can cause a neutral network to misclassify it.
+* Changing 1 pixel can cause a neural network to make wrong predictions. 
+* Using deceptive data to trick a neural network into making wrong prediction is called adversarial attacks.
+* Adding noisy samples to training data can help models recognize the weak spots in their learned decision boundary and improve their performance.
+* A minimum possible noise injection needed to cause a misclassification with high confidence. This type of augmentation is called adversarial augmentation.
+* It's less common in NLP.
+
+**Data Synthesis**
+-
+* We could sidestep it altogether and train our models with synthesized data.
+* It's possible to synthesize some training data to boost a model's performance.
+* "Find me a (CUISINE) restaurant within (NUMBER) miles of (LOCATION)"
+* In computer vision, a direct wt to synthesize new data is to combine existing examples with discrete labels to generate continuius labels.
+* Using neural networks to synthesize training data is an exciting approach that is actively being researched but not yet popular in production.
+
+Training Data is matters.
+Garbage in. Garbage out.
+Data distritubtion is more balancec the better.
