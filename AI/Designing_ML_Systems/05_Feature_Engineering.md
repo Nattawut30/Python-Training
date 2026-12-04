@@ -95,3 +95,12 @@ Over 60
 * Be careful! Too many hash function = the collisions are random! BUT... You can choose a hash space large enough to reduce the collision.
 * Its wide adoption in the industry is a testimonial to how effective the trick is.
 * It's essential to Vowpal Wabbit and it's part of the frameworks of scikit-learn, TensorFlow, and gensim.
+
+**Feature Crossing**
+-
+* A technique to combine two or more features to generate new features.
+* This is useful to model the nonlinear relationships between features.
+* Good for model that bad at learning nonlinear relationships such as linear regression, logistics regression, and tree-based models.
+* It helps neural network learn nonlinear relationship faster.
+* You might need a lot more data for models to learn all these possible values.
+
