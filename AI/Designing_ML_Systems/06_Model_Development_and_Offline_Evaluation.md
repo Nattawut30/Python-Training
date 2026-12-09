@@ -93,3 +93,73 @@ Some debugging techniqures:
 1. Start with the simples model and then slowly add more components to see if it helps or hurts the performance.
 2. After you have a simple implementation of your model, try to overfit a samll amount of training data and run evaluation on the same data to make sure that it gets to the smallest possible loss. If it can't overfit a small amount of data, there might be something wrong with your implementation.
 3. Randomness makes it hard to compare results across different experiment. Setting a random seed ensures consistency between different runs. It also allows you to reproduce errors and other people to reproduce your results.
+
+**Distributing Training**
+-
+* Company care a lot more about training at scale. Expertise in scalability is hard to acquire. it needs having regular access to massive compute resources.
+* It's common to train a model using data that doesn't fit into memory.
+
+1. Data parallelism
+* It's now the norm to train ML models on multiple machines.
+* You split your data on multiple machines, train your model on all of them, and accumulate gradients. This gives rise to a couple of issues.
+* The straggle problem grows with the number of machines, as the more workers, the more likely that at least one worker will run unusually slowly in a given iteration.
+* When the number of weights is large, gradient updates tend to be sparse, meaning most  gradient updates only modify small fraction of the parameters, and it's less likely that two gradient updates from different machines will modify the same weights.
+* We also can't make the learning rate too big as it will elad to unstable convergence.
+
+2. Model parallelism
+* Each worker has its own copy of the whole model and does all the computation neccesary for its copy of the model.
+* Model parallelism is when different components of your model are trained on different machines.
+* Pipeline parallelism could help to make different components of a model on different machines run more in parallel.
+* Many companies use both methods for better utilization of their hardware, even though the setup to use both methods can require significant engineering effort.
+
+**AutoML**
+-
+* Automated themself out of job!?
+
+1. Soft AutoML: Hyperparameter tuning.
+* A Hyperparameter is a parameter supplied by users whose value is used to control the learning process e.g., learning rate, batch size, number of hidden layers, number of hidden units, dropout probability.
+* Represents as 32 bits, 16 bits, 8 bits is hyperparameter to tune.
+* The different sets of hyperparameters, the same model can give drastically different performances on the same dataset.
+* Popular ML frameworks either come with built-in utilities or have thrid party utilities for hyperparameter tuning.
+
+2. Hard AutoML: Architecture search and learned optimizer.
+* Treating other components of a model or the entire model as hyperparameter.
+* A NAS setup consists of 3 components: A search space, A performancef estimation, A search strategy.
+* In a typical ML training process, you have a model and then a learning procedure, an algorithm that helps your model find the set of parameters that minimize a given objective function for a given set of data.
+* Gradient Descent = whcih leverages an optimizer to specify how to update a model's weights given gradient updates.
+* the default hyperparameters don't often work well across achitectures.
+* You can train your learned optimizer on the same dataset you're training the rest of your neural network on, but this requires you to train an optimizer every time you have a task.
+
+**4 Phases of ML model development**
+-
+Phase 1: Before machine learning
+* Start with non-ML solution.
+* If you think that machine learning will give you a 100% boost, then a heuristic will get you 50% of the way there.
+
+Phase 2: Simplest machine learning models
+* Start with a simple algorithm, something that gives you visibility into its working to allow you to validate the usefulness of your problem framing and your data.
+* Easy to implement and deploy. Allows you to quickly build out a framework from data engineering.
+
+Phase 3: Optimizing simple models
+* Focus on optimizing the simple ML models with different objective functions, hyperparameters search, feature engineering, more data and ensembles.
+
+Phase 4: Complex models
+* Experiment to figure out how quickly your model decays in production.
+* So that you can build out your infrastructure to support this retraining requirements.
+
+**Model Offline Evaluation**
+-
+* You may want to partner with the business team to develop metrics for model evaluation that are more relevant to your company's business.
+* You might not be able to evaluate your model's performance in production directly and might have to rely on extensive monitoring to detect changes and failures in your ml system's performance.
+* Deployed -> continune monitoring -> testing your model in production.
+
+**Baselines**
+-
+* When evaluating your model, it's essential to know the baseline you're evaluating it against.
+* The exact baselines should vary from one use case to another, but here are the five baseline that might be useful across use cases.
+* Random baseline: generated at random following a specific distributing, which can be the uniform distribution or the task's label distributing.
+* Simple heuristic: a ranking system to rank items on a user's newsfeed with the goal of getting that user to spend more time on the newsfeed, how much time would a user spend if you just rank all the items in reverse chronological order, showing the latest one first.
+* Zero rule baseline: a special case of the simple heuristic baseline when your baseline model always predicts the most common class.
+* Human baseline: it's useful to know how your model performs compared to human experts. It's still important to know in what scenario this system would be useful to humans.
+* Existing solution: It's crucial to compare your new model to these existing solutions. Your ML model doesn't always have to be better than existing solutions to be useful.
+
