@@ -163,3 +163,50 @@ Phase 4: Complex models
 * Human baseline: it's useful to know how your model performs compared to human experts. It's still important to know in what scenario this system would be useful to humans.
 * Existing solution: It's crucial to compare your new model to these existing solutions. Your ML model doesn't always have to be better than existing solutions to be useful.
 
+
+**Evaluation Methods**
+-
+* In production, we also want our models to be robust, fair, valibrated, and overall make sense.
+
+1. Pertubation tests
+* The inputs used to develop your model should be similar to the inputs your model will have to work with in production, but it's not possible in many cases.
+* The inputs your models have to work with in production are often noisy compared to inputs in development.
+* The model that performs best on training data isn't neccesarily the model that performs best on noisy data.
+* Consider using pertubation data instead of the one that works best on the clean data.
+
+2. Invariance tests
+* Certain changes to the inputs should not lead to changes in the output.
+* Biases in your model might render it unusable no matter how good its performance is.
+* Do the same process that keep the inputs the same but change the sensitive information to see if the outputs change.
+* Exclude the sensitive information from the features used to train the model in the first place.
+
+3. Directional expectation tests
+* Certain changes to the inputs should however, cause predictable changes in outputs.
+* If the outputs change in the opposite expected direction, your model might now be learning the right thing and you need to investigate it further before deploy it.
+
+4. Model calibration
+* One of the most important properties of any predictive system.
+* Recommender system: 80% romandic 20% comedy. make the system consist of 80% romance and 20% comedy.
+* Click rate ads: Ads A 10%, Ads B 8%. no need to calibrated to rank A and B.
+* If you have another model that gives the same ranking but is better calibrated, you might want to consider the better calibrated one.
+* Measuring a model's calibration, a simple methid is counting: you count the number of times your model outputs the probability X and the frequency Y of that prediction coming true, and plot X equal Y at all data.
+
+5. Confidence measurement
+* Showing all a model's predictions to users, even the predictions that the model is unsure about, can, at best, cause annoyance and make users lose trust in the system.
+* At worst? cause catastrophic consequences such as a predictive policing algorithm tha flags an innocent person as a potential criminal.
+* Consider system-level measurement as well. to ge get a sense of overall perforamance.
+
+6. Slice-based evaluation
+* Slicing means to separate your data into subsets and look at your model's perforamnce on each subset separatly.
+* One is that their model performs differently on different slices of data when the model should perform the same.
+* The focus on only overall performance is harmful not only because of the potential public backlash, but also because it blinds the company to huge potential model improvement.
+* EX. user churn prediction to predict that when a user will can cel a subscription or a service, paid users are more critical than nonpaid users It could hurt its performance on these critical slices.
+* Simpson's paradox = a phenomenon in which a trend appears in several groups of data but disappears or reverses when the groups are combined.
+* Understanding how your model performs in a more fine-grained way can give you confidence in your model to convice other stakeholders and others to trust your ML model.
+
+3 main approach in exploratory data analysis:
+* Heuristics-based: Slice your data using domain knowledge you have of the data nd the task at hand.
+* Error analysis: Manually go through misclassified examples and fine patterns among them.
+* Slice finder: There has been research to systemize the process of finding slices, generating slice candidates with algorithms then pruning out clearly bad candidates for slices and then ranking the candidates that are left.
+
+Once you have discovered these critical slices, you will need sufficient, correctly labeled data for each of these slices for evaluation. The quality of your evaluation is only as good as the quality of your evaluation data.
