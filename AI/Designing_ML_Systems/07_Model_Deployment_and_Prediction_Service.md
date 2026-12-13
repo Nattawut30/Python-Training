@@ -68,4 +68,59 @@ However, online prediction and batch prediction don't have to be mutually exclus
 
 **From Batch Prediction to Online Prediction**
 -
+* Give your model an input and it generates a prediction as soon as it receives that input. Most companies do like this while prototyping.
+* A problem with online prediction is that your model might take too long to generate predictions.
+* compute predictions in advance adn store them in your dataset, and fetch them when requests arrive? this is exactly what batch prediction does. The predictions are precomputed, you don't have to worry about how long it'll take your models to generate predictions.
+* Batch prediction is good for when you want to generate a lot of predictions and don't need the results immediatly. You don't have to use all the predictions generated.
+* Batch prediction is a workaround for when online prediction isn't cheap enough for isn't fast enough.
+* As hardware becomes more customized and powerful and better techniques are being developed to allow faster, cheaper online predictions, online prediction might become the default.
+
+**Unifying Batch Pipeline and Streaming Pipeline**
+-
+* Batch prediction is largely a product of legacy systems.
+* Having 2 different pipeline to process your data is a common cause for bugs in ML production. When the change in one pipeline are not correctly replicated in the other, leading to 2 pipeline extracting 2 different sets of features.
+* Some companies use feature stores to ensure the consistency between the batch features used during training and the streaming features used in prediction.
+
+**Model Compression**
+-
+* If the model you want to deploy takes too long to generate predictions, there are 3 main approaches to reduce its inference latency: make it do inference faster, make the mdoel smaller, or make the hardware it's deployed on run faster.
+* The process of making a model smaller is called model compression, and the process to make it do inference faster is called inference optimization. Making models smaller often makes them run faster.
+
+**Low-Rank Factorization**
+-
+* To repalce high-dimensional tensors with lower-dimensional tensors.
+* Compact convolutional filters, where the over-parameterized (having too many parameters convolution filters are replaced with compact blocks to both reduce the number of parameters and increase speed.) used to develop smalelr models with significant acceleration compared to standard models.
+
+**Knowledge Distillation**
+-
+* A small model (student) is trained to mimic a larger model or ensemble of models (teacher). The smaller model is what you will deploy. Even though the student is often trained after a pretrained teacher, both may also be trained at the same time.
+* The advantage of this approach is that it can work regardless of the architectural differences between the teacher and the student networks.
+* If you use a pretrained model as the teacher model, training the student network will require less data and will likely to be faster.
+
+**Pruning**
+-
+* A method originally used for decision trees where you remove section of a tree that are uncritical and redundant for classification.
+* Neural networks are over-parameterized and began to find ways to reduce the workload caused by the extrac parameter.
+* This helps with reducing the size of a model because pruning makes a neural network more sparse, and sparse architecture tends to require less storage space than dense structure.
+* Pruning can be useful as an architectur search paradigm, and the pruned architecture should be retrained from scractch as dense model.
+
+**Quantization**
+-
+* The most general and commonly used model compression method. It's straighforward to do and generalizes over taks and architectures.
+* Reduces a model's size by using fewer bits to represents its parameters.
+* It's not only reduces memory footprint but also improves the computation speed.
+* Downsides = Reducing the number of bits to represent your numbers means that you can represent a smaller range of values.
+* Using quantization during training means that you can use less memory for each parameter, which allows you to train larger models on the same hardware.
+* Low-precision training has become increasingly popular, with support from most modern training hardware. Nvidia introduced Tensor Cores, processing units that support mixed-precision training. Google TPUs tensor processing units also support training with Bfloat16 16-bit Brain Floating Point Format.
+
+**Case Study**
+-
+Roblox on how they scaled BERT to serve 1+ billion daily requests on CPUs. For many of their NLP servives, they needed to handle over 25,000 inferences per second at a latency of under 20 ms.
+
+* They started with a large BERT model with fixed shape input, then replaced BERT with DistillBERT and fixed shape input with dynamic shape input, and finally quantized it.
+* The biggest performance boost they got came ffrom quantization. Converting 32-bit floating points to 8-bit integers reduces the latency 7 times and increase throughput 8 times.
+* The results here seem promissing to improve latency; however, they should be taken with a grain of salt since there's no mention of chanes in output qualify after each performance improvement.
+
+**ML on the Clound and on the Edge**
+-
 * 
