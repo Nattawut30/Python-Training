@@ -121,6 +121,62 @@ Roblox on how they scaled BERT to serve 1+ billion daily requests on CPUs. For m
 * The biggest performance boost they got came ffrom quantization. Converting 32-bit floating points to 8-bit integers reduces the latency 7 times and increase throughput 8 times.
 * The results here seem promissing to improve latency; however, they should be taken with a grain of salt since there's no mention of chanes in output qualify after each performance improvement.
 
-**ML on the Clound and on the Edge**
+**ML on the Cloud and on the Edge**
 -
-* 
+* On the cloud = a large chunk of computation is done on the cloud, either public clouds or private clouds.
+* On the edge = a large chunk of computation is done on consumer devices such as browsers, phones, laptops, cars, FPGAs, ASICs.
+* Cloud services have done an incredible job to make it easy for companies to bring ML models into productions.
+* Downside? Cost. ML models can be compute-intensive, and compute is expensive. could make a startup go bankrupt.
+* The more computation is done on the edge, the less is required on the cloud, adn the less they will have to pay for servers.
+* When your models are already on consumer's devices, you can worry less about network latency. Network latency is a bigge bottleneck than inference latency.
+* Putting your model on the edge is also appealing when handling sensitive user data. Cloud computing also often means storing data of many users in the same place, which means a breach can affect many people.
+* Edge computing might make it easier for attackers to steal user data, such as they can just take the device with them.
+* To move computation, to the edge, the edge devices have to be powerful enough to handle the computation, have enough memory to store ML models and load them into memory, as well as have enough battery or be connected to an energy souce to power the application for a reasonable amount of time.
+
+**Compiling and Optimizing Models for Edge Devices**
+-
+* TensorFlow and PyTorch = To run on a hardware backend, that framework has to be supported by the hardware vendor.
+* Mapping from ML workloads to a hardware backend requires understanding and taking advantage of that hardware's design, and different hardware backends have different memory layouts and compute primitives.
+* The compute primitive of GPUs used to be a one-dimensional vector, whereas the compute primitive of TPUs is a two-dimensional vector or Tensor. Performing a convolution operator will be very different with one-dimensional vectors compared to two-dimensional vectors.
+* Framework developers tend to focus on providing support to only a handful of server-class hardware, and hardware vendors tend to offer their own kernel libraries for a narrow range of framework. Deploying ML models to new hardware requires significant manual effort!
+* This type of "middleman" is called an intermediate representation. IR lie at the core of how compilers work. From the original code for a model, compilers generate a series of high- and low-level IRs before generating the code native to a hardware backend so that it can run on that hardware backend.
+* A computation graph is a graph that describes the order in which your computation is executed.
+
+**Model Optimization**
+-
+* The generated machine code might be able to run on a hardware backend, but it might not be able to do so efficiently. The generated code may not take advantage of data locality and hardware caches.
+* A typical ML workflow consists of many frameworks and libraries. Even though individual functions in these frameworks might be optimized, there's little to no optimization across frameworks.
+
+The AI Engineering team significantly impacts Mythic by:
+* Developing quantization and robustness AI retraining tools
+* Investigating new features for our compiler that leverage the adaptability of neural network.
+* Developing new neural networks that are optimied for our hardware products.
+* Interfacing with internal and external customers to meet their development needs.
+
+There are 2 ways to optimize your ML models:
+* Locally is whne you optimize an operator or a set of operators of your model.
+* Globally is when you optimize the entire computation graph end to end.
+
+A standard local optimization techniques that are known to speed up your model, most of them making things run in parallel or reducing memory access on chips
+* Vectorization = Give a loop or a nested loop, instead of executing it one item at a time, execute multiple elements contiguous in memory at the same time to reduce latency cause by data I/O.
+* Parallelization = Given an input array or n-dimensional array, divide it into different, independent work chunks, and do the operation on each chunk individuality.
+* Loop tiling = Change the data accessing order in a loop to leverage hardware's memory layout and cache. Hardware dependent. A good access pattern on CPUs is not a good access pattern on GPUs.
+* Operator fusion = Fuse multiple operators into one to avoid redundant memory access. Two operations on the same array require 2 loops over that array.
+
+To obtain a much bigger speedup, you'd need to leverage higher-level structures of your computation graph.
+
+**Using ML to optimize ML models**
+-
+* Given 3 operators A, B, and C, you can fuse A with B, fuse B with C, or fuse A, B, and C all together.
+* Framework and hardware vendor hire optimization engineers who based on their experience, come up with heuristucs on how to best execute the compatation graph of a model.
+* There are a drawbacks to hand-designed heuristics. First, They're non-optimal. There's no guarantee that the heuristics and engieer comes up with are the best possible solution. Second, they are nonadaptive. Repeating the process on a new framework or a new hardware architecture requires an enormous amount of effort.
+* You might need to optimize it yourself to show that it's fast first before it's adopted and optimized by hardware vendors.
+* Try all possible way to execute a computation graph, record the time they need to run, then pick the best one. Approximating the solutions to intractable problems is what ML is good at. It's much easier to focus on a small part of the graph.
+* The result of your optimization search can be cached and used to both optimize existing models and provide a starting point for the future tuning sessions. You optimize your model once for one hardware backend then run it on multiple devices of that same hardware type. This sort of optimization is ideal when you have a model ready for production and target hardware to run inference on.
+
+**ML in Browsers**
+-
+* If you can run your model in a browser = you can run your model on any device that support browsers.
+* Javascripts is quite slow. A more promising approach is WebAssembly or WASM. an open stadnard that allows you to run executable programs in browsers.
+* Compile your model to WASM = get back an executable file that you can just use on with JavaScripts.
+* The main drawback of WASM is that because WASM runs in browsers, it's slow. It's still slow compared to running code natively on devices.
