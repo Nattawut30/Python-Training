@@ -85,3 +85,53 @@
 * With classification tasks, label schema change could happen because you have new classes.
 * There's no rule that says that only one type of shift should happen at one time. A model might suffer from multiple type of drift, which makes handling them a lot more difficult.
 
+**Detecting Data Distribution Shifts**
+-
+* Monitoring your model's accuracy related metrics accuracy.
+* Accuracy related metrics work by comparing the model's predictions to ground truth labels.
+* Having access to lalbels within a reasonable time window will vastly help with giving you visibility into your model's performance.
+* Most drift detection methods focus on detecting changes in the input distribution, especially the distributions of features, as we discuss in detail in this chapter.
+
+1. Statistical methods
+* You can compute the median and variance of the values of a feature during inference and compare them to the metrics computed during training.
+* Two-sample hypethesis test = a test to determine whether the difference between two populations is statistically significant, then the probability that the difference is a random fluctuation.
+* A basic two-sample test is the Kolmogorov-Smirnov test, also known as the K-S or KS test. It doesn't require any parameters of the underlying distribution to work. It can only be used for one data.
+* Reducing the dimensionality of your data before performing a two-sample test on it.
+
+**Time scale windows for detecting shifts**
+-
+* Spatial shifts are shifts that happen across access points, such as your application gets a new group of users or your application is now served on a different type of device.
+* Temporal shifts are shifts that happen over time. To detect temporal shifts, a common apprach is to treat input data to ML applications as time-series data.
+* When dealing with temporal shifts, the time scale window of the data we look at affects the shifts we can detect.
+* Sliding statistics are computed within a single time scale window an hour.
+* Cumulative statistics are continually updated with more data, the sliding accuracy is reset, whereas the cumulative sliding accuracy is not.
+* Working with data in temporal space makes things so much more complicated requiring knowledge of time-series analysis
+* The shorter your time scale window, the faster you'll be able to detect changes in your data distribution.
+* You can compute the data statistics you care about hourly, then merge these hourly statistics chunks into daily views.
+
+**Addressing Data distribution Shifts**
+-
+* How companies address data shifts depends on how sophisticated their ML infrastructure setups are.
+* They will need to adapt their models to the shifted distributions or to replace them with other solution.
+* How to determine the optimal frequency to retrain your model is  an important decision that many companies still determine based on gut feelings instead of experimental data.
+* The first appoach = currently dominates research: train models using massive datasets.
+* The second approach = To adapt a trained model to a target distribution without requiring new labels.
+* The third approch = retrain your model using the labeled data from the target distribution. Retraining can mean retraining your model from scratch on both the old and new data or continuing training the existing model on a new data. The latter approach is also called fine-tuning.
+* You might need to run experiment to figure out which retraining strategy works best for you.
+* The difference is that with transfer learning, you don't retrain the base model from scatch for the second task. However, to adapt your model to a new distribtion, you might need to retrain your model from scatch.
+* You might want to design your system to make it easier for it to adapt to shifts.
+* Detecting a data shift is hard, but determining what causes a shift can be even harder.
+
+**Monitoring and Observability**
+-
+* Monitoring = the act of tracking, measuring, and logging different matrics that can help us determine when something goes wrong.
+* Observability = setting up our system in a way that gives us visibility into our system to help us investigate what went wrong. Observability is part of monitoring.
+* For ML systems, the system health extends beyond the system uptime. If your ML system is up but its predictions are garbage, your users are not going to be happy. Another class of metrics you'd want to monitor are ML specific metrics that tell you the health of your ML model.
+
+**ML Specific Metrics**
+-
+* 4 artifacts to monitor: a model's accuracy-related metrics, predictions, features, and raw inputs.
+* The deeper into the pipeline an artifact is, the more transformations it has gone through, which makes a change in that artifact more likely to be caused by errors in one transformation.
+
+1. Monitoring accuracy-related metrics
+* 
