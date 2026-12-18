@@ -134,4 +134,68 @@
 * The deeper into the pipeline an artifact is, the more transformations it has gone through, which makes a change in that artifact more likely to be caused by errors in one transformation.
 
 1. Monitoring accuracy-related metrics
-* 
+* Accuracy-related metrics are the most direct metrics to help you decide whether a model's performance has degraded.
+* Even if the feedback can't be used to infer natural labels directly, it can be used to detect changes in your ML model's performance
+* It's also possible to engineer your system so that you can colelct user's feedback. For example, Google Translate has the option for users to upvote or downvote a translation.
+
+2. Monitoring predictions
+* Prediction is the most common artifact to monitor.
+* You can monitor predictions for distribution shifts. Because predictions are low dimensional, it's also easier to compute two-sample tests to detect whether the prediction distribution has shifted.
+* Changes in accuracy-related metrics might not become obvious for days or weeks, whereas a model predicting all False for 10 minutes can be detected immediately.
+
+3. Monitoring features.
+* ML monitoring solutions in the industry focus on tracking changes in features, both the features that a model uses as inputs and the intemediate transformations from raw inputs into final features.
+* Feature validation: ensuring that your features follow an expected schema. The expected schemas are usually generated from training data or from common sense.
+
+Check for given feature:
+* IF the min, max, or median values of a feature are within an acceptable range.
+* IF the values of a feature satisfy a regular expression format.
+* IF all the values of a feature belong to a predefined set.
+* IF the values of a feature are always greater than the values of another feature.
+
+* Features are often organized into tables each column representing a feature and each row representing a data sample. Feature validation is also known as table testing or table validation. Some call them unit tests for data.
+* Beyond basic feature validation, you can also use two-sample tests to detect whether the underlying distribution of a features has shifted.
+
+Four major concerns when doing feature monitoring:
+* A company might have hundreds of mdoels in productionm and each model uses hundreds, if not thousands of features.
+* While tracking feature is useful for debugging purposes, it's not very useful for detecting model performance degradation.
+* Feature extraction is often done in multiple steps such as filling missing values and stadnardization, using multiple libraries such as pandas, Spark, on multiple services such as BigQuery or Snowflake.
+* The schema that your features follow can change over time.
+
+4. Monitoring raw inputs
+* Many ML workflows are set up today also makes it impossible for ML engineers to get direct access to raw input data, as the raw input data is often managed by a data platform team who processes and moves the data to a location like a data warehouse, and the ML engineers can only query for data from that data warehouse where the data is already partially processed.
+
+**Monitoring Toolbox**
+-
+* three pillars of monitoring: metrics, logs, and traces.
+* traces are a form of logs and metrics can be computed from logs.
+
+1. Logs
+* Software system rely on logs to record events produced at runtime. An event is anything that can be of interest of the system developers, either at the time the event happens or later for debugging and analysis purposes.
+* "If it moves, good or errors, we track it."
+* The hard part might not be in detecting when something happend, but where the problem was.
+* When we log an event, we want to make it as easy as possible for us to find it later. maybe give each process a unique ID. this will allows us to search for the log messages associate it.
+* Another use case of ML in log analysis is that when a service fails, it might be helpful to know the probability of related services being affected.
+
+2. Dashboards
+* Congrats to visual learners. A picture is worth a thousand words.
+* dashboards is to make monitoring accessible to non teachnical fields.
+* You may still need an experience and statistical knowledge.
+* Excessive metrics on a dashboard can also be counterproductive a phenomenon knows as dashboard rot.
+
+3. Alerts
+* It's neccesary to alert the right people about it.
+* An alert policy: You might want to be notified when a model's accuracy is under 90%, or that the HTTP response latency is higher than a second for at least 10 minutes.
+* Notification channels: You migt want to be notified and reached responsible people when they're not on these monitoring services. You might configures your alerts to be sent to an email address such as position@yourcompanyemial.com, or to post on Slack channel.
+* A descriptions fo the alerts: Make a person understand as possible. Must be detailed.
+
+* Be carefl on alert fatigures! It's important to set a meaningful conditions so that only critical alerts are sent out.
+
+**Observability**
+-
+* Software system gone more complex everyday. When something goes wrong, a team can no longer just break apart their system to find out. The team has to rely on external outputs of their system to figure out what's going on internally.
+* "Better visibility into understanding the complex behavior of software using outputs collected from the system at run time"
+* Telemetry: A system's outputs collected at runtime are also called telemetry.  basically means "remote measures". In the monitoring context, it refers to logs and metrics collected from remote components such as cloud services or applications run on customer devices.
+* It's about instrumenting your system in a way to ensure that sufficient information about a system's runtime is collected and analyzed.
+* You need to have logged your system's outputs using tags and  other identifying keywords to allow these outputs to later be sliced and diced along different dimension of your data.
+Interpretability is also important. You should be able to interpret which feature contributes the most of all the wrong predictions made over the last hour will help with figuring out what went wrong with the system and how to fix ti.
