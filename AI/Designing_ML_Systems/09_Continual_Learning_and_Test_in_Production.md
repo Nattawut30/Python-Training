@@ -54,4 +54,45 @@
 
 **Four Stages of Continual Learning**
 -
+Stage 1: Manual, stateless retraining
+* You update an existing model only when the following two conditions are met: the model's performance has degraded to the point that it's doing more harm than good, and your team has time to update it.
+* Because your team is focusing on developing new mdoels. Oftentimes, the code encapsulating data, features, and model logic was changed during the retraining process but these changes failed to be replicated to production, causing bugs that are hard to track down.
+
+Stage 2: Automated retraining
+* Some company run experiments to determine the optimal retraining frequencecy. For most companies in this stage, the retraining frequency is set based on gut feeling.
+* When creating scripts to automate the retraining process for your system, you need to take into account that different models in your system might require different retraining schedules.
+* The feasibility of this stage revolves around the feasibility of writing a script to automate your workflow and configure your infrastructure to automatically.
+* Pull data -> Downsample or upsample this data if neccesary -> Extract features -> Process and/or annotate labels to create training data -> Kick off the training process -> Evaluate the newly trained model -> Deploy it.
+* The three major factors that will affect the feasibility of this script are: scheduler, data, and model store.
+
+Stage 3: Automated, stateful training
+* You configure your automatic updating script so that, when the model update is kicked off, it first locates the previous checkpoint and loads it into memory before continuning training on this checkpoint.
+* The main thing you need at this stage is a way to track your data and model linage. But no existing model store has this model lineage capacity, so you'll likely have to build the solution in-house.
+
+Stage 4: Continual learning
+* Finding the optimal schedule isn't straightforward and can be situation dependent.
+* Instead of relying on a fixed schedule, you might want your models to be automatically updated whenever data distributions shift and the model's performacne plummets.
+* There will be no need for a centralized server, which means no centralized server cost. There will also no need to transfer data back and forth between device and cloud, which means better data security and privacy.
+* The hard part is not to detect the changes, but to determine which of these changes matter. If your monitoring solution gives a lot of false alerts, your model will end up being updated much more more frequently than it needs to be.
+* The hard part is to ensure that the updated model is working properly.
+
+**How often to Update Your Models**
+-
+* How often should I update my models?
+
+1. Value of data freshness
+* One way to figure out the gain is by training your model on the data from different time windows in the oast and evaluating it on the data from today to see how the performance changes.
+* The different in the performance of these versions will give you a sense of the performance gain your model can get from fresher data.
+* You might want your experiments to be much more fine-grained, operating not in months but in weeks, days, even hours or minutes.
+* Some of the companies with sophisticated ML infrastructure have found enough performance gain to switch their retraining pipeline to every few minutes.
+
+2. Model iteration versus data iteration
+* Model iteration = adding a new feature to an existing model architecture or changing the model architecture.
+* Data iteration = same model architecture and features but you refresh this model with new data.
+* If you find that iterating on your data does not give you much perforamcne gain, then you should spend your resources on finding a better model.
+* When your infrastructure is nascent and the process of updating a model is manual and slow, the answer is: as often as you can.
+* It's important to run experiment to quantify the value of data freshness to your models.
+
+**Test in Production**
+-
 * 
