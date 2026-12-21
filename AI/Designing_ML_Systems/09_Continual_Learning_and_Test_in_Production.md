@@ -95,4 +95,60 @@ Stage 4: Continual learning
 
 **Test in Production**
 -
-* 
+* The first type of model evaluation you might think about is the good old test splits that you can use to evaluate your model offline.
+* The test splits are usually statis and have to be static so that you have a trusted benchmark to compare multiple models.
+* If you update the model to adapt to a new data distribution, it's not sufficient to evaluate this new model on test splits from the old distribution.
+* The method of testing a predictive model on data from a specific period of time in the past is known as a 'backtest'
+* With backtests, you should still evaluate your model on a static test set that you have extensively studied and mostly trust as a form of sanity check.
+* The only way to know whether a model will do well in production is to deploy it.
+
+1. Shadow Deployment
+* The safest way to deploy your model or any software update.
+* Deploy the candidate model in parallel with the existing model.
+* For each incoming request, route it to both models to make predictions, but only serve the existing model's prediction to the user.
+* Log the predictions from the new model for analysis purposes.
+* however, it's expensive.
+
+2. A/B Testing
+* A way to compare 2 variants of an object, typically by testing responses to these two variants, and determining which of the 2 variants is more effective.
+* we'll use A/B testing to determine which model is better according to some predefined metrics.
+* Deploy the candidate model alongside the existing model.
+* A percentage of traffic is routed to the new model for prediction; the rest is routed to the existing model for predictions. It's common for both variants to serve prediction traffic at the same time.
+* Monitor and analyze the predictions and user feedback, if any, from both models to determine whether the difference in the two model's performance is statistically significant.
+* A/B testing consist of a arandomized experiment: the traffic routed to each model has to be truly random. If not, the test result will be invalid.
+* A/B test should be run on a sufficient number of sampels to gain enough confidence about the outcome. 
+* The gist here is that if your A/B test result shows that a model is better than another with statistical significance, you can determine which model is indeed better.
+* A two-sample test is a test to determine whether the difference between these two populations is statistically significant.
+
+We run a two-sample test and get the result that model A is better than model B with the p-value of p = 0.05 or 5%, and we define statistical significance as p <= 0.5. This means that if we run the same A/B testing experiment multiple times, (100-5=) 95% of the time, we'll get the result that A is better than B, and the other 5% of the time, B is better than A. So even if the result is statistically significance, it's possible that if we run the experiment again, we'll pick another model.
+
+* In production, you don't have just one candidate but multiple candidate models, It's possible to do A/B testing with more than two variants, which means we can have A/B/C testing or even A/B/C/D testing.
+
+3. Canary Release
+-
+* To reduce the risk of introducing a new software version in production by slowly rolling out the change to a small subset of users before rolling it out to the entire infrastructure an dmaking it available to everybody.
+* Deploy the candidate model alongside the existing model. The candidate model is called the canary.
+* A portion of the traffic is routed to the can didate model.
+* If is performance is satisfactory, increase the traffic to the candidate model. If not, abort the canary and route all the traffic back to the existing model.
+* Stop when either the canary serves all the traffic (the candidate model has replaced the existing model) or when the canary is aborted.
+* If the candidate model's key metrics degrade significantly, the canary is aborted and all the traffic will be routed to the existing model.
+* Canary releases can be used to implement A/B testing due to the similarities in their setups. But you can do canary analysis without A/B testing.
+
+4. Interleaving Experiments
+* Instead of exposing a user to recommendations from a model, we expose that user to recommendations from both models and see which model's recommendations they will click on? That's the idea behind interleaving experiments.
+* The 2 algorithms can be compared by measuring user preferences. Interleaving can be decided by user preferencesm there's no guarantee that user preference will lead to better core metrics.
+* When we show recommendations from multiple models to users, it's important to note that the position of a recommendation influences how likely a user will click on it.
+
+5. Bandits
+* Original is in a gambling industry. A casino has multiple slot machines with difference payouts. You don't know which slot machine gives the highest payout. You can experiment over time to find out which slot machine is the best while maximizing your payout.
+* The slot machine is a one-armed bandit. A multi-armed bandits are algorithms that allow you to balance between exploitation choosing the slot machine that has paid the most in the past and exploration choosing other slot machines that may pay off even more.
+* When you have multiple models to evaluate, each model can be considered a slow machine whose payout you don't know. Bandits will allow you to determine how to route traffic to each model for prediction to determine the best model while maximizing prediction accuracy for your users.
+* Bandits require less data to determine which model is the best and, at the same time, reduce opportunities cost as they route traffic to the better model more quickly.
+* Bandits are a lot more difficult to implement than A/B testing because it requires computing and keeping track of model's payoffs.
+* Contextual bandits, like other bandits, are an amazing technique to improve the data efficiency of your model.
+* Feedback problem, also known as bandit feedback. You can also think of contextual bandits as a classification problem with bandit feedback.
+* Contextual bandits are algorithms that help you balance between showing users the items they will like and showing the items that you want feedback on.
+* Contextual bandits are even harder to implement than model bandits, since the exploration strategy depends on the ML model's architecture
+
+A good evaluation pipeline is not only about what tests to run, but also about who should run those tests. It's important for the team to outline clear pipelines on how model's should be evaluated. It's crucial to understand that a good evaluation process involves not only what tests to run but also who should run those tests.
+
