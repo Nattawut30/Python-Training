@@ -205,4 +205,35 @@ Whether the tools works with your cloud provider or allows you to use it on your
 
 **Model Store**
 -
-* 
+* The model being used in production right now is not the same model that she has locally. Perhaps she uploaded the wrong model binary to production?
+* The model being used in production is correct, but the list of features used is wrong. Perhaps she forgot to rebuild the code locally before pushing it to production?
+* The model is correct, the feature list is correct, but the featurization code is outdated.
+* The model is correct, the feature list is coorect, the featurization code is correct, but something is wrong with the data processing pipeline.
+
+8 types of artifacts that you might want to store:
+* Model Definition = the actual information needed to create the shape of the model.
+* Model Parameters = the actual values of the parameters of your model.
+* Featurize and Predict Functions = provide the instruction to do so. The functions are usually wrapped in endpoints
+* Dependencies = the packages that needed to run your model are usually packaged together into a container.
+* Model Generation Code =  the code that specifies how your model was created.
+* Data = the pointers to the location where the data is stored or the name/version of your data.
+* Experiment Artifacts = thr artifacts generated during the model development process as discussed.
+* Tags = the tags to help with the model discovery and filtering such as owner person or the team
+
+**Feature store**
+-
+1. Feature management
+* A company might have multiple ML models, each model using a lot of features.
+
+2. Feature Computation
+* Feature Engineering logic, after being defined, needs to be computed.
+
+3. Feature Consistency
+* The training pipeline extracts batch features from historical data and the inference pipeline extracts streaming features.
+
+A key selling point of modern features stores is that they unify the logic for both batch features and streaming features.
+
+**Build Versus Buy**
+-
+* Moving your data from your applications to your vendor, and moving predictions from the vendor back to your users. The rest of your infrastructure is managed by your vendor.
+* Some people think that building is cheaper than buying, which is not neccesary the case.
